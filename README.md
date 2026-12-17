@@ -209,6 +209,24 @@ The simulator prints the authenticated user ID after registration/sign-in; the c
 
 The REST Client examples for registration, sign-in, manual device-ID configuration, and SOS are in `Smart_Blind_System/requests.http`.
 
+## Visual simulator
+
+The browser simulator is a static page at `SmartBlindSystem.SimulatorWeb/index.html`. Configure the API to use a local development database and apply its migrations as described in [Getting started](#getting-started). In one terminal, run the API with its HTTP launch profile:
+
+```powershell
+$env:PORT = "5192"
+dotnet run --project .\Smart_Blind_System\Smart_Blind_System.API.csproj --launch-profile http
+```
+
+In another terminal, serve the page from the repository root:
+
+```powershell
+Set-Location .\SmartBlindSystem.SimulatorWeb
+python -m http.server 5500
+```
+
+Open [http://localhost:5500/index.html](http://localhost:5500/index.html). Register a disposable account using a password that meets the current policy, sign in, then enter a device ID already owned by that account and send an SOS. The API has no device list or registration endpoint, so a device must already exist in the local database. In Development, the API permits browser requests only from `http://localhost:5500`.
+
 ## Running tests
 
 From the repository root:
