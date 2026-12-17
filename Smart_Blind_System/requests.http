@@ -1,0 +1,47 @@
+@baseUrl = http://localhost:8080
+@email = simulator@example.test
+@password = ExamplePass1!
+@fullName = Simulator User
+
+### Register a test user
+POST {{baseUrl}}/api/Account/CreateNewAccount
+Content-Type: application/json
+
+{
+  "fullName": "{{fullName}}",
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+> {%
+  if (response.status === 200) {
+    client.global.set("token", response.body.token);
+  }
+%}
+
+### Sign in
+POST {{baseUrl}}/api/Account/signin
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+> {%
+  if (response.status === 200) {
+    client.global.set("token", response.body.token);
+  }
+%}
+
+### Device setup
+# There is no device registration or lookup endpoint. Set this to a Device.Id
+# already provisioned with OwnerUserId matching the account used above.
+@deviceId = 11111111-1111-1111-1111-111111111111
+
+### Send SOS
+POST {{baseUrl}}/api/Alerts/send-sos
+Authorization: Bearer {{token}}
+Content-Type: application/x-www-form-urlencoded
+
+DeviceId={{deviceId}}&Description=Emergency%20assistance%20requested%20by%20the%20simulated%20bracelet.&Latitude=31.2001&Longitude=29.9187&AlertType=SOS
