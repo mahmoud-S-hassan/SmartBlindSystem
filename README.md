@@ -195,7 +195,7 @@ From the repository root:
 dotnet test .\Smart_Blind_System\Smart_Blind_System.sln
 ```
 
-The current tests cover JWT expiration parsing, shared password validation, AutoMapper configuration and medication mapping, medication inclusion in the profile specification, and SOS persistence, authorization, device ownership, and input validation. They use EF Core InMemory for SOS and do not replace testing against SQL Server.
+The suite covers JWT expiration parsing, password validation, AutoMapper configuration, medical-profile specifications, and SOS handling. `ApiIntegrationTests` exercises registration/sign-in, protected routes, medical-profile and medication flows, cross-user access, SOS persistence and validation, password-policy parity, and Swagger Bearer configuration through `WebApplicationFactory<Program>` with an in-memory SQLite database. The SOS controller unit tests use EF Core InMemory; neither provider replaces testing against SQL Server.
 
 ## Docker
 
