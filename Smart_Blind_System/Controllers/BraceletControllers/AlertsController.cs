@@ -1,5 +1,7 @@
 ﻿using BlindSystem.Domain.Entities.ActionEntity;
+using BlindSystem.Domain.Entities.DevicesEntities;
 using BlindSystem.Infrastructure.Data.DBContext;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Smart_Blind_System.API.DTOs.BraceletDtos;
@@ -15,16 +17,21 @@ namespace Smart_Blind_System.API.Controllers.BraceletControllers
             _dbContext = DbContext;
         }
 
+        [Authorize]
         [HttpPost("send-sos")]
 
         public async Task<ActionResult> SendSos([FromForm] AlertCreateDto dto)
         {
-            Guid userGuid = Guid.Parse(dto.UserId);
-            Guid DeviceGuid = Guid.Parse(dto.DeviceId);
+            Guid userGuid = GetUserId();
+            if (userGuid == Guid.Empty) return Unauthorized();
+            Guid deviceGuid = Guid.Parse(dto.DeviceId);
+            var ownsDevice = await _dbContext.Devices
+                .AnyAsync(device => device.Id == deviceGuid && device.OwnerUserId == userGuid);
+            if (!ownsDevice) return NotFound("Device not found.");
             var alter = new Alert
             {
                 UserId = userGuid,
-                DeviceId = DeviceGuid,
+                DeviceId = deviceGuid,
                 Description = dto.Description,
                 Location = new BlindSystem.Domain.Entities.UserEntity.GeoLocation
                 {

@@ -2,7 +2,7 @@
 {
     public class AlertCreateDto
     {
-        public string UserId { get; set; }
+        [System.ComponentModel.DataAnnotations.Required]
         public string DeviceId { get; set; }
         public double Latitude { get; set; }
         public double Longitude { get; set; }
