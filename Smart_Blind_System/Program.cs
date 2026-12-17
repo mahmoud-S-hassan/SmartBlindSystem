@@ -30,9 +30,9 @@ namespace Smart_Blind_System
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
-            var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
-            builder.WebHost.UseUrls($"http://*:{port}");
-            builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+            // var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
+            // builder.WebHost.UseUrls($"http://*:{port}");
+            // builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 
             // Add services to the container.
 
@@ -165,11 +165,7 @@ namespace Smart_Blind_System
 
 
             app.UseSwagger();
-            app.UseSwaggerUI(options =>
-            {
-                options.SwaggerEndpoint("/swagger/v1/swagger.json", "v1");
-                options.RoutePrefix = string.Empty;
-            });
+            app.UseSwaggerUI();
 
             //app.UseHttpsRedirection();
             app.UseAuthentication();
