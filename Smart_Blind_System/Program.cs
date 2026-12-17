@@ -48,7 +48,7 @@ namespace Smart_Blind_System
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<IMedicalProfileService, MedicalProfileService>();
             builder.Services.AddScoped<IAlertService, AlertService>();
-            builder.Services.AddAutoMapper(typeof(MedicalMappingProfile));
+            builder.Services.AddAutoMapper(_ => { }, typeof(MedicalMappingProfile));
             builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()
       .AddEntityFrameworkStores<BlindSystemDbContext>()
       .AddDefaultTokenProviders();

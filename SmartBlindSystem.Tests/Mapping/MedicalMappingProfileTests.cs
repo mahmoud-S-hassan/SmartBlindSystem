@@ -1,5 +1,6 @@
 using AutoMapper;
 using BlindSystem.Domain.Entities.MedicalEntity;
+using Microsoft.Extensions.Logging.Abstractions;
 using Smart_Blind_System.API.DTOs.MedicalModuleDtos.MedicalProfileDtos;
 using Smart_Blind_System.API.Mapping;
 using Xunit;
@@ -12,7 +13,8 @@ public class MedicalMappingProfileTests
     public void Configuration_IsValid()
     {
         var configuration = new MapperConfiguration(config =>
-            config.AddProfile<MedicalMappingProfile>());
+            config.AddProfile<MedicalMappingProfile>(),
+            NullLoggerFactory.Instance);
 
         configuration.AssertConfigurationIsValid();
     }
@@ -21,7 +23,8 @@ public class MedicalMappingProfileTests
     public void UpdateMedicationDto_MapsToMedication()
     {
         var configuration = new MapperConfiguration(config =>
-            config.AddProfile<MedicalMappingProfile>());
+            config.AddProfile<MedicalMappingProfile>(),
+            NullLoggerFactory.Instance);
         var mapper = configuration.CreateMapper();
         var schedule = new List<DateTime> { DateTime.UtcNow };
         var dto = new UpdateMedicationDto
