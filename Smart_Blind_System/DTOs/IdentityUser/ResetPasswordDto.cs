@@ -12,7 +12,7 @@ namespace Smart_Blind_System.API.DTOs.IdentityUser
         public string Token { get; set; } // الـ 6 أرقام
 
         [Required]
-        [MinLength(6)]
+        [PasswordPolicy]
         public string NewPassword { get; set; }
 
         [Required]

@@ -8,11 +8,7 @@ namespace Smart_Blind_System.API.DTOs.IdentityUser
         public string CurrentPassword { get; set; } = null!;
 
         [Required(ErrorMessage = "New password is required.")]
-        [StringLength(20, MinimumLength = 8,
-            ErrorMessage = "Password must be between 8 and 20 characters.")]
-        [RegularExpression(
-            @"^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]+$",
-            ErrorMessage = "Password must contain at least one uppercase letter, one digit, and one special character (@$!%*?&).")]
+        [PasswordPolicy]
         public string NewPassword { get; set; } = null!;
 
         [Required(ErrorMessage = "Confirm password is required.")]

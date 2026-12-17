@@ -15,6 +15,7 @@ using Microsoft.OpenApi.Models;
 using Smart_Blind_System.API.MailService;
 using Smart_Blind_System.API.Mapping;
 using System.Text;
+using Smart_Blind_System.API.DTOs.IdentityUser;
 
 
 namespace Smart_Blind_System
@@ -92,6 +93,11 @@ namespace Smart_Blind_System
 
             builder.Services.Configure<IdentityOptions>(options =>
             {
+                options.Password.RequiredLength = PasswordPolicy.MinimumLength;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = false;
+                options.Password.RequireNonAlphanumeric = true;
 
                 options.Tokens.PasswordResetTokenProvider = TokenOptions.DefaultEmailProvider;
             });
