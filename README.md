@@ -181,51 +181,11 @@ Routes use the shared `api/[controller]` prefix. “Yes” means the action or c
 
 The chronic-disease and medical-history route segments preserve the controller names’ existing spelling.
 
+REST Client request examples for registration, sign-in, and SOS are in `Smart_Blind_System/requests.http`.
+
 ## SOS flow
 
 `POST /api/Alerts/send-sos` requires a JWT. The API takes the user ID from the authenticated principal, requires a device ID and coordinates, checks latitude and longitude ranges, and verifies that the device belongs to that user. It saves the alert and a `Pending` `AlertNotificationOutbox` row in the same DbContext save, then returns HTTP 202. No background worker reads the outbox or sends SMS/email notifications; the response means the alert was recorded and queued, not delivered.
-
-## Simulating the hardware
-
-The standalone .NET 8 simulator talks to the API over HTTP only. It can register/sign in a test account, keep the JWT in memory, and send SOS requests. Set the API URL, email, password, and an existing device ID with command-line options or environment variables:
-
-```powershell
-$env:SMARTBLIND_API_URL = "http://localhost:8080"
-$env:SMARTBLIND_EMAIL = "simulator@example.test"
-$env:SMARTBLIND_PASSWORD = "ExamplePass1!"
-$env:SMARTBLIND_DEVICE_ID = "<pre-provisioned-device-guid>"
-```
-
-In another terminal, with the API's database and JWT settings configured and migrations applied, start the API as described above. Then run the simulator from the repository root:
-
-```powershell
-dotnet run --project .\SmartBlindSystem.DeviceSimulator\SmartBlindSystem.DeviceSimulator.csproj -- register --name "Simulator User"
-dotnet run --project .\SmartBlindSystem.DeviceSimulator\SmartBlindSystem.DeviceSimulator.csproj -- signin
-dotnet run --project .\SmartBlindSystem.DeviceSimulator\SmartBlindSystem.DeviceSimulator.csproj -- setup
-dotnet run --project .\SmartBlindSystem.DeviceSimulator\SmartBlindSystem.DeviceSimulator.csproj -- sos --seed 42
-```
-
-The simulator prints the authenticated user ID after registration/sign-in; the configured device must already exist and have that user as its owner. The API has no device enrollment or lookup route, so the simulator cannot create a device on an empty database. It also has no location, heartbeat, or status endpoint; the corresponding simulator commands report that limitation without sending requests. The simulator re-signs in when its in-memory JWT is near expiry because the API does not expose a token-refresh endpoint. Use `--help` for negative-test modes, including missing authorization, malformed IDs, invalid coordinates, empty descriptions, and rapid repeated SOS requests. `--seed` makes generated coordinate drift repeatable.
-
-The REST Client examples for registration, sign-in, manual device-ID configuration, and SOS are in `Smart_Blind_System/requests.http`.
-
-## Visual simulator
-
-The browser simulator is a static page at `SmartBlindSystem.SimulatorWeb/index.html`. Configure the API to use a local development database and apply its migrations as described in [Getting started](#getting-started). In one terminal, run the API with its HTTP launch profile:
-
-```powershell
-$env:PORT = "5192"
-dotnet run --project .\Smart_Blind_System\Smart_Blind_System.API.csproj --launch-profile http
-```
-
-In another terminal, serve the page from the repository root:
-
-```powershell
-Set-Location .\SmartBlindSystem.SimulatorWeb
-python -m http.server 5500
-```
-
-Open [http://localhost:5500/index.html](http://localhost:5500/index.html). Register a disposable account using a password that meets the current policy, sign in, then enter a device ID already owned by that account and send an SOS. The API has no device list or registration endpoint, so a device must already exist in the local database. In Development, the API permits browser requests only from `http://localhost:5500`.
 
 ## Running tests
 
