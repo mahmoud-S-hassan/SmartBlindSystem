@@ -51,8 +51,7 @@ namespace Smart_Blind_System
       .AddDefaultTokenProviders();
 
 
-            var durationStr = builder.Configuration["JWT:DurationInDays"] ?? "30";
-            var duration = double.Parse(durationStr);
+            _ = JwtTokenLifetime.GetExpirationDate(builder.Configuration["JWT:DurationInDays"]);
 
             //Add JWT Setting
             builder.Services.AddAuthentication(options =>

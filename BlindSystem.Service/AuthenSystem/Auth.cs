@@ -43,7 +43,7 @@ namespace BlindSystem.Service.AuthenSystem
                 issuer: _configuration["JWT:Issuer"],
                 audience: _configuration["JWT:ValidAudience"],
                 claims: AuthClaim,
-                expires: DateTime.Now.AddMinutes(double.Parse(_configuration["JWT:DurationInDays"])),
+                expires: JwtTokenLifetime.GetExpirationDate(_configuration["JWT:DurationInDays"]),
                 signingCredentials: signingCredentials
             );
 
