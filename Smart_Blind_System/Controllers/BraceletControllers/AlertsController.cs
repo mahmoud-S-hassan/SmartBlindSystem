@@ -25,6 +25,13 @@ namespace Smart_Blind_System.API.Controllers.BraceletControllers
             {
                 UserId = userGuid,
                 DeviceId = DeviceGuid,
+                Description = dto.Description,
+                Location = new BlindSystem.Domain.Entities.UserEntity.GeoLocation
+                {
+                    Latitude = dto.Latitude,
+                    Longitude = dto.Longitude,
+                    CapturedAt = DateTime.UtcNow
+                },
                 Latitude = dto.Latitude,
                 Longitude = dto.Longitude,
                 AlertType = dto.AlertType,
