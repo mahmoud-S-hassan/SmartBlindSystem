@@ -1,5 +1,6 @@
 ﻿using BlindSystem.Domain.Entities.ActionEntity;
 using BlindSystem.Domain.Entities.DevicesEntities;
+using BlindSystem.Domain.Entities.UserEntity;
 using BlindSystem.Infrastructure.Data.DBContext;
 using BlindSystem.Service.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -28,30 +29,38 @@ namespace Smart_Blind_System.API.Controllers.BraceletControllers
         {
             Guid userGuid = GetUserId();
             if (userGuid == Guid.Empty) return Unauthorized();
-            Guid deviceGuid = Guid.Parse(dto.DeviceId);
+            if (!ModelState.IsValid) return BadRequest(new ValidationProblemDetails(ModelState));
+            if (dto.DeviceId is not Guid deviceGuid || deviceGuid == Guid.Empty)
+                return BadRequest("DeviceId is required.");
+            if (dto.Latitude is not double latitude || !double.IsFinite(latitude) || latitude is < -90 or > 90)
+                return BadRequest("Latitude must be between -90 and 90.");
+            if (dto.Longitude is not double longitude || !double.IsFinite(longitude) || longitude is < -180 or > 180)
+                return BadRequest("Longitude must be between -180 and 180.");
+
             var ownsDevice = await _dbContext.Devices
                 .AnyAsync(device => device.Id == deviceGuid && device.OwnerUserId == userGuid);
             if (!ownsDevice) return NotFound("Device not found.");
-            var alter = new Alert
+
+            var alert = new Alert
             {
                 UserId = userGuid,
                 DeviceId = deviceGuid,
                 Description = dto.Description,
-                Location = new BlindSystem.Domain.Entities.UserEntity.GeoLocation
+                Latitude = latitude,
+                Longitude = longitude,
+                Location = new GeoLocation
                 {
-                    Latitude = dto.Latitude,
-                    Longitude = dto.Longitude,
+                    Latitude = latitude,
+                    Longitude = longitude,
                     CapturedAt = DateTime.UtcNow
                 },
-                Latitude = dto.Latitude,
-                Longitude = dto.Longitude,
                 AlertType = dto.AlertType,
                 CreatedAt = DateTime.UtcNow
 
             };
 
-            await _dbContext.Alerts.AddAsync(alter);
-            await _alertService.EnqueueSosNotificationAsync(alter);
+            await _dbContext.Alerts.AddAsync(alert);
+            await _alertService.EnqueueSosNotificationAsync(alert);
             await _dbContext.SaveChangesAsync();
 
             var contacts = await _dbContext.EmergencyContect

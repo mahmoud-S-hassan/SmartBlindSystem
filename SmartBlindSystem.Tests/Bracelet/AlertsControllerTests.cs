@@ -29,7 +29,7 @@ public class AlertsControllerTests
         var controller = CreateController(dbContext, userId);
         var dto = new AlertCreateDto
         {
-            DeviceId = deviceId.ToString(),
+            DeviceId = deviceId,
             Description = "Emergency assistance requested.",
             AlertType = "SOS",
             Latitude = 37.7749,
@@ -61,7 +61,7 @@ public class AlertsControllerTests
 
         var result = await controller.SendSos(new AlertCreateDto
         {
-            DeviceId = deviceId.ToString(),
+            DeviceId = deviceId,
             Description = "Emergency assistance requested.",
             AlertType = "SOS",
             Latitude = 37.7749,
@@ -84,6 +84,97 @@ public class AlertsControllerTests
         var result = await controller.SendSos(new AlertCreateDto());
 
         Assert.IsType<UnauthorizedResult>(result);
+    }
+
+    [Fact]
+    public async Task SendSos_RejectsMissingOrEmptyDeviceId()
+    {
+        var options = new DbContextOptionsBuilder<BlindSystemDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        await using var dbContext = new BlindSystemDbContext(options);
+        var controller = CreateController(dbContext, Guid.NewGuid());
+
+        var missingDeviceResult = await controller.SendSos(new AlertCreateDto
+        {
+            Description = "Emergency assistance requested.",
+            Latitude = 37.7749,
+            Longitude = -122.4194
+        });
+        var emptyDeviceResult = await controller.SendSos(new AlertCreateDto
+        {
+            DeviceId = Guid.Empty,
+            Description = "Emergency assistance requested.",
+            Latitude = 37.7749,
+            Longitude = -122.4194
+        });
+
+        Assert.IsType<BadRequestObjectResult>(missingDeviceResult);
+        Assert.IsType<BadRequestObjectResult>(emptyDeviceResult);
+    }
+
+    [Fact]
+    public async Task SendSos_RejectsMissingCoordinates()
+    {
+        var options = new DbContextOptionsBuilder<BlindSystemDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        await using var dbContext = new BlindSystemDbContext(options);
+        var controller = CreateController(dbContext, Guid.NewGuid());
+
+        var result = await controller.SendSos(new AlertCreateDto
+        {
+            DeviceId = Guid.NewGuid(),
+            Description = "Emergency assistance requested."
+        });
+
+        Assert.IsType<BadRequestObjectResult>(result);
+    }
+
+    [Theory]
+    [InlineData(-91, 0)]
+    [InlineData(91, 0)]
+    [InlineData(0, -181)]
+    [InlineData(0, 181)]
+    [InlineData(double.NaN, 0)]
+    public async Task SendSos_RejectsOutOfRangeCoordinates(double latitude, double longitude)
+    {
+        var options = new DbContextOptionsBuilder<BlindSystemDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        await using var dbContext = new BlindSystemDbContext(options);
+        var controller = CreateController(dbContext, Guid.NewGuid());
+
+        var result = await controller.SendSos(new AlertCreateDto
+        {
+            DeviceId = Guid.NewGuid(),
+            Description = "Emergency assistance requested.",
+            Latitude = latitude,
+            Longitude = longitude
+        });
+
+        Assert.IsType<BadRequestObjectResult>(result);
+    }
+
+    [Fact]
+    public async Task SendSos_RejectsModelBindingErrors()
+    {
+        var options = new DbContextOptionsBuilder<BlindSystemDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        await using var dbContext = new BlindSystemDbContext(options);
+        var controller = CreateController(dbContext, Guid.NewGuid());
+        controller.ModelState.AddModelError(nameof(AlertCreateDto.DeviceId), "Invalid GUID.");
+
+        var result = await controller.SendSos(new AlertCreateDto
+        {
+            DeviceId = Guid.NewGuid(),
+            Description = "Emergency assistance requested.",
+            Latitude = 37.7749,
+            Longitude = -122.4194
+        });
+
+        Assert.IsType<BadRequestObjectResult>(result);
     }
 
     [Fact]
