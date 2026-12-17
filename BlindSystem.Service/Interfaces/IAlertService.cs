@@ -1,7 +1,9 @@
-﻿namespace BlindSystem.Service.Interfaces
+﻿using BlindSystem.Domain.Entities.ActionEntity;
+
+namespace BlindSystem.Service.Interfaces
 {
     public interface IAlertService
     {
-        Task ProcessSosAltertAsnc();
+        Task EnqueueSosNotificationAsync(Alert alert);
     }
 }

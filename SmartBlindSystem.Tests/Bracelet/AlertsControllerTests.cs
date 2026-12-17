@@ -2,6 +2,7 @@ using System.Security.Claims;
 using BlindSystem.Domain.Entities.DevicesEntities;
 using BlindSystem.Domain.Entities.Enums;
 using BlindSystem.Infrastructure.Data.DBContext;
+using BlindSystem.Service.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -41,6 +42,9 @@ public class AlertsControllerTests
         Assert.Equal(dto.Description, alert.Description);
         Assert.Equal(dto.Latitude, alert.Location.Latitude);
         Assert.Equal(dto.Longitude, alert.Location.Longitude);
+        var notification = await dbContext.AlertNotificationOutbox.SingleAsync();
+        Assert.Equal(alert.Id, notification.AlertId);
+        Assert.Equal("Pending", notification.Status);
     }
 
     [Fact]
@@ -105,7 +109,7 @@ public class AlertsControllerTests
         var claims = userId is null
             ? Array.Empty<Claim>()
             : new[] { new Claim(ClaimTypes.NameIdentifier, userId.Value.ToString()) };
-        var controller = new AlertsController(dbContext);
+        var controller = new AlertsController(dbContext, new AlertService(dbContext));
         controller.ControllerContext = new ControllerContext
         {
             HttpContext = new DefaultHttpContext

@@ -66,6 +66,30 @@ namespace BlindSystem.Infrastructure.Migrations
                     b.ToTable("Alerts");
                 });
 
+            modelBuilder.Entity("BlindSystem.Domain.Entities.ActionEntity.AlertNotificationOutbox", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AlertId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("EnqueuedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AlertId")
+                        .IsUnique();
+
+                    b.ToTable("AlertNotificationOutbox");
+                });
+
             modelBuilder.Entity("BlindSystem.Domain.Entities.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -647,6 +671,17 @@ namespace BlindSystem.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("BlindSystem.Domain.Entities.ActionEntity.AlertNotificationOutbox", b =>
+                {
+                    b.HasOne("BlindSystem.Domain.Entities.ActionEntity.Alert", "Alert")
+                        .WithMany("NotificationOutboxEntries")
+                        .HasForeignKey("AlertId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Alert");
+                });
+
             modelBuilder.Entity("BlindSystem.Domain.Entities.DevicesEntities.Device", b =>
                 {
                     b.HasOne("BlindSystem.Domain.Entities.ApplicationUser", "User")
@@ -784,6 +819,11 @@ namespace BlindSystem.Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("BlindSystem.Domain.Entities.ActionEntity.Alert", b =>
+                {
+                    b.Navigation("NotificationOutboxEntries");
                 });
 
             modelBuilder.Entity("BlindSystem.Domain.Entities.ApplicationUser", b =>

@@ -22,6 +22,8 @@ namespace BlindSystem.Domain.Entities.ActionEntity
         public virtual Device Device { get; set; }
         public double Latitude { get; set; }
         public double Longitude { get; set; }
+        public ICollection<AlertNotificationOutbox> NotificationOutboxEntries { get; set; } =
+            new List<AlertNotificationOutbox>();
 
         //public virtual EmergencyContect EmergancyContacts { get; set; } => not need Emergancy here becouse there relation between Alert and User
     }

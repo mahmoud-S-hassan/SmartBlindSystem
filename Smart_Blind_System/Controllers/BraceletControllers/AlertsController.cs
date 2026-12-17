@@ -1,6 +1,7 @@
 ﻿using BlindSystem.Domain.Entities.ActionEntity;
 using BlindSystem.Domain.Entities.DevicesEntities;
 using BlindSystem.Infrastructure.Data.DBContext;
+using BlindSystem.Service.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,9 +13,12 @@ namespace Smart_Blind_System.API.Controllers.BraceletControllers
     {
 
         private readonly BlindSystemDbContext _dbContext;
-        public AlertsController(BlindSystemDbContext DbContext)
+        private readonly IAlertService _alertService;
+
+        public AlertsController(BlindSystemDbContext DbContext, IAlertService alertService)
         {
             _dbContext = DbContext;
+            _alertService = alertService;
         }
 
         [Authorize]
@@ -47,15 +51,16 @@ namespace Smart_Blind_System.API.Controllers.BraceletControllers
             };
 
             await _dbContext.Alerts.AddAsync(alter);
+            await _alertService.EnqueueSosNotificationAsync(alter);
             await _dbContext.SaveChangesAsync();
 
             var contacts = await _dbContext.EmergencyContect
                 .Where(u => u.UserId == userGuid)
                 .ToListAsync();
 
-            return Ok(new
+            return Accepted(new
             {
-                Message = "SOS Received and Logged",
+                Message = "SOS recorded and notification queued.",
                 ContactCount = contacts.Count
             });
 

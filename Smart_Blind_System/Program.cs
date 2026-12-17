@@ -6,6 +6,7 @@ using BlindSystem.Infrastructure;
 using BlindSystem.Infrastructure.Data.DBContext;
 using BlindSystem.Infrastructure.Repositories;
 using BlindSystem.Service.AuthenSystem;
+using BlindSystem.Service.Interfaces;
 using BlindSystem.Service.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -46,6 +47,7 @@ namespace Smart_Blind_System
             builder.Services.AddTransient<IMailService, MailService>();
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped<IMedicalProfileService, MedicalProfileService>();
+            builder.Services.AddScoped<IAlertService, AlertService>();
             builder.Services.AddAutoMapper(typeof(MedicalMappingProfile));
             builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>()
       .AddEntityFrameworkStores<BlindSystemDbContext>()

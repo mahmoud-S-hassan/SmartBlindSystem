@@ -31,6 +31,13 @@ namespace BlindSystem.Infrastructure.Data.DBContext
             modelBuilder.Entity<IdentityRole<Guid>>().ToTable("Roles");
             //to Make GeoLocation Owned
             modelBuilder.Entity<Alert>().OwnsOne(e => e.Location);
+            modelBuilder.Entity<AlertNotificationOutbox>()
+                .HasOne(notification => notification.Alert)
+                .WithMany(alert => alert.NotificationOutboxEntries)
+                .HasForeignKey(notification => notification.AlertId);
+            modelBuilder.Entity<AlertNotificationOutbox>()
+                .HasIndex(notification => notification.AlertId)
+                .IsUnique();
 
 
 
@@ -48,6 +55,7 @@ namespace BlindSystem.Infrastructure.Data.DBContext
         public DbSet<SmartGlass> SmartGlass { get; set; }
         public DbSet<SmartStick> SmartStick { get; set; }
         public DbSet<Alert> Alerts { get; set; }
+        public DbSet<AlertNotificationOutbox> AlertNotificationOutbox { get; set; }
         public DbSet<Medication> Medications { get; set; }
 
         public DbSet<Allergy> Allergies { get; set; }
