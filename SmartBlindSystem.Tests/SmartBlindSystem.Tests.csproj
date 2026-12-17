@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\BlindSystem.Service\BlindSystem.Service.csproj" />
+    <ProjectReference Include="..\Smart_Blind_System\Smart_Blind_System.API.csproj" />
   </ItemGroup>
 
 </Project>

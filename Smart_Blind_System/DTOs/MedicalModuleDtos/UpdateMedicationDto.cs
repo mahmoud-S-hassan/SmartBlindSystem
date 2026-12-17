@@ -5,6 +5,5 @@
         public string? Name { get; set; }
         public string? Dosage { get; set; }
         public List<DateTime>? Schedule { get; set; }
-        public bool? IsActive { get; set; }
     }
 }
