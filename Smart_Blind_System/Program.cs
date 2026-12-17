@@ -37,6 +37,10 @@ namespace Smart_Blind_System
             // Add services to the container.
 
             builder.Services.AddControllers();
+            builder.Services.AddCors(options => options.AddPolicy("SimulatorWeb", policy =>
+                policy.WithOrigins("http://localhost:5500")
+                    .WithHeaders("Content-Type", "Authorization")
+                    .WithMethods("GET", "POST", "DELETE")));
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
@@ -172,6 +176,10 @@ namespace Smart_Blind_System
             });
 
             //app.UseHttpsRedirection();
+            if (app.Environment.IsDevelopment())
+            {
+                app.UseCors("SimulatorWeb");
+            }
             app.UseAuthentication();
             app.UseAuthorization();
 
